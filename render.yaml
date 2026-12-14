@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: wa-ptv-sender-render
+    runtime: node
+    plan: free
+    buildCommand: npm config set allow-git all && npm install
+    startCommand: node index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true

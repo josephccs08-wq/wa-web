@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WA Video Note Studio • Render Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg: #070b14;
+            --surface: #0f172a;
+            --surface-2: #1e293b;
+            --border: rgba(148, 163, 184, 0.16);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --accent: #10b981;
+            --accent-dark: #059669;
+            --render: #46e3b7;
+            --blue: #38bdf8;
+            --danger: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 12% 12%, rgba(70, 227, 183, 0.13), transparent 42%),
+                        radial-gradient(circle at 88% 88%, rgba(56, 189, 248, 0.12), transparent 42%),
+                        var(--bg);
+            color: var(--text);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 540px;
+            margin: auto;
+        }
+
+        .app-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 12px 16px;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 1.02rem;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--blue));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #062018;
+            font-size: 1.05rem;
+            font-weight: 900;
+        }
+
+        .render-tag {
+            display: inline-block;
+            font-size: 0.68rem;
+            color: var(--render);
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .status-pill {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            white-space: nowrap;
+        }
+
+        .status-pill.online {
+            background: rgba(16, 185, 129, 0.16);
+            color: #6ee7b7;
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .render-notice {
+            background: rgba(70, 227, 183, 0.08);
+            border: 1px solid rgba(70, 227, 183, 0.25);
+            color: #cbd5e1;
+            font-size: 0.76rem;
+            line-height: 1.45;
+            padding: 10px 13px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 22px 18px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-title {
+            font-size: 1.18rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .card-sub {
+            font-size: 0.83rem;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: var(--surface-2);
+            padding: 5px;
+            border-radius: 12px;
+            margin-bottom: 18px;
+        }
+
+        .tabs.two-cols {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .tab-btn {
+            padding: 10px 8px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label.field-label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 7px;
+        }
+
+        input[type="text"], select {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-size: 0.94rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--accent);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.93rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+            color: #fff;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-1px);
+            filter: brightness(1.06);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        #qr-box {
+            text-align: center;
+            margin-top: 14px;
+        }
+
+        #qr-box img {
+            width: 205px;
+            height: 205px;
+            background: #fff;
+            padding: 10px;
+            border-radius: 14px;
+        }
+
+        #pairing-result {
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 12px;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px dashed var(--accent);
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 4px;
+            color: var(--accent);
+            display: none;
+        }
+
+        .drop-zone {
+            border: 2px dashed rgba(16, 185, 129, 0.45);
+            background: rgba(16, 185, 129, 0.05);
+            border-radius: 16px;
+            padding: 22px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .drop-zone:hover {
+            background: rgba(16, 185, 129, 0.12);
+            border-color: var(--accent);
+        }
+
+        .session-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .session-bar .btn {
+            padding: 10px 12px;
+            font-size: 0.82rem;
+        }
+
+        .circle-stage {
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            margin: 14px auto;
+            border: 4px solid var(--accent);
+            overflow: hidden;
+            background: #000;
+            position: relative;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+            display: none;
+        }
+
+        .circle-stage video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .circle-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.72);
+            color: #fff;
+            font-size: 0.7rem;
+            padding: 3px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .group-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 7px;
+        }
+
+        .mini-refresh {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .group-list-box {
+            max-height: 205px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface-2);
+            margin-top: 8px;
+        }
+
+        .group-item {
+            padding: 11px 14px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            transition: background 0.15s;
+        }
+
+        .group-item:last-child {
+            border-bottom: none;
+        }
+
+        .group-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .group-item.selected {
+            background: rgba(16, 185, 129, 0.18);
+            border-left: 3px solid var(--accent);
+        }
+
+        .group-name {
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .group-meta {
+            font-size: 0.74rem;
+            color: var(--muted);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.83rem;
+            color: #cbd5e1;
+            margin-bottom: 16px;
+            cursor: pointer;
+        }
+
+        .toast {
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            display: none;
+            text-align: center;
+        }
+
+        .toast.success {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .toast.error {
+            background: rgba(239, 68, 68, 0.18);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .card { padding: 18px 14px; border-radius: 18px; }
+            .circle-stage { width: 185px; height: 185px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="app-header">
+        <div class="brand">
+            <div class="brand-icon"><i class="fa-solid fa-circle-play"></i></div>
+            <div>
+                <div>WA PTV Studio</div>
+                <div class="render-tag"><i class="fa-solid fa-server"></i> RENDER DEPLOY EDITION</div>
+            </div>
+        </div>
+        <div id="conn-badge" class="status-pill">Terputus</div>
+    </div>
+
+    <div class="render-notice">
+        <i class="fa-solid fa-circle-info" style="color: var(--render);"></i>
+        Pada paket <b>Render Free</b>, unduh <b>Sesi (.json)</b> setelah terhubung agar sesi mudah dipulihkan kembali jika server tidur/restart.
+    </div>
+
+    <!-- PANEL 1: LOGIN / SESSION -->
+    <div id="auth-panel" class="card">
+        <div class="card-title">Hubungkan WhatsApp</div>
+        <div class="card-sub">Tautkan akun via Pairing Code, QR, atau unggah sesi <code>.json</code></div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchAuthTab('pairing', this)">
+                <i class="fa-solid fa-key"></i> Pairing
+            </button>
+            <button class="tab-btn" onclick="switchAuthTab('qr', this)">
+                <i class="fa-solid fa-qrcode"></i> QR Code
+            </button>
+            <button class="tab-btn" onclick="switchAuthTab('upload', this)">
+                <i class="fa-solid fa-file-import"></i> Sesi JSON
+            </button>
+        </div>
+
+        <div id="auth-pairing">
+            <div class="form-group">
+                <label class="field-label">Nomor WhatsApp (Awali 62)</label>
+                <input type="text" id="login-phone" placeholder="Contoh: 6281234567890">
+            </div>
+            <button class="btn btn-primary" onclick="requestPairing()">
+                <i class="fa-solid fa-bolt"></i> Dapatkan Pairing Code
+            </button>
+            <div id="pairing-result"></div>
+        </div>
+
+        <div id="auth-qr" style="display: none;">
+            <button class="btn btn-primary" onclick="requestQR()">
+                <i class="fa-solid fa-qrcode"></i> Tampilkan Kode QR
+            </button>
+            <div id="qr-box"></div>
+        </div>
+
+        <div id="auth-upload" style="display: none;">
+            <input type="file" id="session-input" accept=".json" style="display: none;" onchange="handleSessionUpload(event)">
+            <div class="drop-zone" onclick="document.getElementById('session-input').click()">
+                <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.9rem; color: var(--accent); margin-bottom: 8px;"></i>
+                <div style="font-weight: 700; font-size: 0.94rem;">Unggah File Sesi (.json)</div>
+                <p style="font-size: 0.77rem; color: var(--muted); margin-top: 4px;">
+                    Pilih file <code>session-render-628xxx.json</code> untuk login instan.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL 2: UPLOAD & KIRIM CATATAN VIDEO -->
+    <div id="sender-panel" class="card" style="display: none;">
+        <div class="session-bar">
+            <button class="btn btn-secondary" onclick="downloadSession()">
+                <i class="fa-solid fa-download"></i> Simpan Sesi (.json)
+            </button>
+            <button class="btn btn-danger" style="max-width: 110px;" onclick="logoutWA()">
+                <i class="fa-solid fa-right-from-bracket"></i> Keluar
+            </button>
+        </div>
+
+        <div class="card-title">Kirim Catatan Video (PTV)</div>
+        <div class="card-sub">Unggah video dari perangkat untuk dikirim sebagai video bulat WhatsApp</div>
+
+        <div class="form-group">
+            <label class="field-label">1. Pilih File Video</label>
+            <input type="file" id="video-input" accept="video/*" style="display: none;" onchange="previewSelectedVideo(event)">
+            <div class="drop-zone" onclick="document.getElementById('video-input').click()">
+                <i class="fa-solid fa-video" style="font-size: 1.8rem; color: var(--accent); margin-bottom: 6px;"></i>
+                <div id="video-filename" style="font-weight: 700; font-size: 0.9rem;">Klik untuk pilih video (MP4 / MOV / WEBM)</div>
+                <div style="font-size: 0.75rem; color: var(--muted); margin-top: 3px;">Pratinjau bingkai bulat otomatis & pengiriman PTV</div>
+            </div>
+
+            <div class="circle-stage" id="circle-preview-box">
+                <video id="video-preview" autoplay loop muted playsinline></video>
+                <div class="circle-badge"><i class="fa-solid fa-circle-play"></i> Video Note</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="field-label">2. Pilih Tujuan Pengiriman</label>
+            <div class="tabs two-cols" style="margin-bottom: 12px;">
+                <button class="tab-btn active" id="btn-target-number" onclick="switchTargetMode('number')">
+                    <i class="fa-solid fa-user"></i> Nomor WA
+                </button>
+                <button class="tab-btn" id="btn-target-group" onclick="switchTargetMode('group')">
+                    <i class="fa-solid fa-users"></i> Grup Diikuti
+                </button>
+            </div>
+
+            <div id="target-number-box">
+                <input type="text" id="target-phone" placeholder="Masukkan nomor tujuan (Contoh: 628123456789)">
+            </div>
+
+            <div id="target-group-box" style="display: none;">
+                <div class="group-header-row">
+                    <span style="font-size: 0.78rem; color: var(--muted);" id="group-count-label">Memuat daftar grup...</span>
+                    <button type="button" class="mini-refresh" onclick="refreshGroups()">
+                        <i class="fa-solid fa-rotate"></i> Segarkan Grup
+                    </button>
+                </div>
+                <input type="text" id="group-search" placeholder="Cari nama grup yang diikuti..." oninput="filterGroups()">
+                <div class="group-list-box" id="group-list"></div>
+            </div>
+        </div>
+
+        <label class="checkbox-row">
+            <input type="checkbox" id="xzself-toggle">
+            <span>Aktifkan Relay <b>XzSelf: true</b></span>
+        </label>
+
+        <button class="btn btn-primary" id="send-btn" onclick="sendVideoNote()">
+            <i class="fa-solid fa-paper-plane"></i> Kirim Catatan Video Sekarang
+        </button>
+
+        <div id="feedback-toast" class="toast"></div>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io({
+        transports: ["websocket", "polling"]
+    });
+    let targetMode = "number";
+    let allGroups = [];
+    let selectedGroupJid = "";
+
+    function switchAuthTab(mode, btn) {
+        document.querySelectorAll("#auth-panel .tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("auth-pairing").style.display = mode === "pairing" ? "block" : "none";
+        document.getElementById("auth-qr").style.display = mode === "qr" ? "block" : "none";
+        document.getElementById("auth-upload").style.display = mode === "upload" ? "block" : "none";
+    }
+
+    function switchTargetMode(mode) {
+        targetMode = mode;
+        document.getElementById("btn-target-number").classList.toggle("active", mode === "number");
+        document.getElementById("btn-target-group").classList.toggle("active", mode === "group");
+        document.getElementById("target-number-box").style.display = mode === "number" ? "block" : "none";
+        document.getElementById("target-group-box").style.display = mode === "group" ? "block" : "none";
+
+        if (mode === "group" && allGroups.length === 0) {
+            refreshGroups();
+        }
+    }
+
+    function requestPairing() {
+        const phone = document.getElementById("login-phone").value.trim();
+        if (!phone) return alert("Masukkan nomor WhatsApp terlebih dahulu!");
+        const box = document.getElementById("pairing-result");
+        box.style.display = "block";
+        box.innerText = "MEMUAT...";
+        socket.emit("start-pairing", phone);
+    }
+
+    function requestQR() {
+        document.getElementById("qr-box").innerHTML = "<p style='color:var(--muted);font-size:0.85rem;margin-top:10px;'>Membuat kode QR...</p>";
+        socket.emit("start-qr");
+    }
+
+    function downloadSession() {
+        window.location.href = "/api/session/download";
+    }
+
+    async function handleSessionUpload(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append("sessionFile", file);
+
+        try {
+            const res = await fetch("/api/session/upload", { method: "POST", body: formData });
+            const data = await res.json();
+            if (data.error) alert(data.error);
+        } catch (err) {
+            alert("Gagal mengunggah sesi: " + err.message);
+        }
+        e.target.value = "";
+    }
+
+    function previewSelectedVideo(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        document.getElementById("video-filename").innerText = file.name;
+        const url = URL.createObjectURL(file);
+        const videoEl = document.getElementById("video-preview");
+        videoEl.src = url;
+        document.getElementById("circle-preview-box").style.display = "block";
+    }
+
+    function refreshGroups() {
+        document.getElementById("group-count-label").innerText = "Mengambil daftar grup...";
+        socket.emit("refresh-groups");
+    }
+
+    function renderGroupList(groups) {
+        const container = document.getElementById("group-list");
+        document.getElementById("group-count-label").innerText = `${groups.length} grup ditemukan`;
+
+        if (groups.length === 0) {
+            container.innerHTML = `<div style="padding:16px;text-align:center;font-size:0.82rem;color:var(--muted);">Tidak ada grup ditemukan. Klik Segarkan Grup.</div>`;
+            return;
+        }
+
+        container.innerHTML = "";
+        groups.forEach(g => {
+            const div = document.createElement("div");
+            div.className = `group-item ${selectedGroupJid === g.id ? "selected" : ""}`;
+            div.innerHTML = `
+                <div>
+                    <div class="group-name">${escapeHtml(g.subject)}</div>
+                    <div class="group-meta">${g.participantsCount} anggota • ${g.id.split("@")[0]}</div>
+                </div>
+                <i class="fa-solid ${selectedGroupJid === g.id ? "fa-circle-check" : "fa-chevron-right"}" style="color: ${selectedGroupJid === g.id ? "var(--accent)" : "var(--muted)"};"></i>
+            `;
+            div.onclick = () => {
+                selectedGroupJid = g.id;
+                renderGroupList(groups);
+            };
+            container.appendChild(div);
+        });
+    }
+
+    function filterGroups() {
+        const q = document.getElementById("group-search").value.toLowerCase();
+        const filtered = allGroups.filter(g => g.subject.toLowerCase().includes(q) || g.id.includes(q));
+        renderGroupList(filtered);
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function showToast(msg, isError = false) {
+        const el = document.getElementById("feedback-toast");
+        el.innerText = msg;
+        el.className = `toast ${isError ? "error" : "success"}`;
+        el.style.display = "block";
+    }
+
+    async function sendVideoNote() {
+        const videoFile = document.getElementById("video-input").files[0];
+        if (!videoFile) return showToast("Pilih file video terlebih dahulu!", true);
+
+        const formData = new FormData();
+        formData.append("video", videoFile);
+        formData.append("targetType", targetMode);
+        formData.append("useXzSelf", document.getElementById("xzself-toggle").checked);
+
+        if (targetMode === "group") {
+            if (!selectedGroupJid) return showToast("Pilih salah satu grup tujuan!", true);
+            formData.append("groupJid", selectedGroupJid);
+        } else {
+            const phone = document.getElementById("target-phone").value.trim();
+            if (!phone) return showToast("Masukkan nomor WhatsApp tujuan!", true);
+            formData.append("phoneNumber", phone);
+        }
+
+        const btn = document.getElementById("send-btn");
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengirim Catatan Video...';
+        document.getElementById("feedback-toast").style.display = "none";
+
+        try {
+            const res = await fetch("/api/send-ptv", { method: "POST", body: formData });
+            const data = await res.json();
+            if (data.error) {
+                showToast(data.error, true);
+            } else {
+                showToast("Catatan video berhasil dikirim!", false);
+            }
+        } catch (err) {
+            showToast("Terjadi kesalahan jaringan: " + err.message, true);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Kirim Catatan Video Sekarang';
+        }
+    }
+
+    function logoutWA() {
+        if (confirm("Putuskan tautan WhatsApp ini?")) {
+            socket.emit("logout");
+        }
+    }
+
+    socket.on("init", (data) => {
+        if (data.groups) {
+            allGroups = data.groups;
+            renderGroupList(allGroups);
+        }
+        if (data.status === "connected") {
+            setConnectedUI(data.user);
+        } else if (data.pairingCode) {
+            const box = document.getElementById("pairing-result");
+            box.style.display = "block";
+            box.innerText = data.pairingCode;
+        } else if (data.qr) {
+            document.getElementById("qr-box").innerHTML = `<img src="${data.qr}">`;
+        }
+    });
+
+    socket.on("qr", (qr) => {
+        document.getElementById("qr-box").innerHTML = `<img src="${qr}"><p style="font-size:0.78rem;color:var(--muted);margin-top:8px;">Scan lewat WhatsApp > Perangkat Tertaut</p>`;
+    });
+
+    socket.on("pairing-code", (code) => {
+        const box = document.getElementById("pairing-result");
+        box.style.display = "block";
+        box.innerText = code;
+    });
+
+    socket.on("status", (data) => {
+        if (data.status === "connected") {
+            setConnectedUI(data.user);
+        } else {
+            const badge = document.getElementById("conn-badge");
+            badge.innerText = "Terputus";
+            badge.classList.remove("online");
+            document.getElementById("auth-panel").style.display = "block";
+            document.getElementById("sender-panel").style.display = "none";
+        }
+    });
+
+    socket.on("groups-list", (groups) => {
+        allGroups = groups || [];
+        filterGroups();
+    });
+
+    socket.on("error-msg", (msg) => alert(msg));
+
+    function setConnectedUI(user) {
+        const badge = document.getElementById("conn-badge");
+        const num = user?.id ? user.id.split(":")[0] : "Terhubung";
+        badge.innerText = num;
+        badge.classList.add("online");
+        document.getElementById("auth-panel").style.display = "none";
+        document.getElementById("sender-panel").style.display = "block";
+    }
+</script>
+</body>
+</html>
